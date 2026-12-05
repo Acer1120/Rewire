@@ -1,0 +1,236 @@
+/* ============================================================ the hint (21-hint.js, 21-hint-show.js)
+   The tab on the side of the Mind with the robot's eye in it, and the eye itself when it flies out. The tab is ink
+   like the robot, with a short hard edge like the game's keys and a faint rim so it reads on the dark pages. Where
+   it is, how far it is out and how wide it is are set from JS every frame (springs on the game clock), so nothing
+   here animates them. It runs on past its edge by 16px, cut off there, so its corners only round on the inside. */
+#hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 0;
+  border: 0;
+  border-radius: 12px 0 0 12px;
+  background: #151515;
+  color: #ecece8;
+  box-shadow:
+    0 3px 0 0 #050507,
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.11);
+  overflow: hidden;
+  cursor: pointer;
+  font-family: 'Archivo', sans-serif;
+  transform: translate(-200px, -200px);
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+/* on the left edge: the words come before the eye, which stays at the inner end */
+#hint.l {
+  flex-direction: row-reverse;
+  padding: 0 0 0 16px;
+  border-radius: 0 12px 12px 0;
+}
+#hint.gone {
+  visibility: hidden;
+}
+#hint:focus-visible {
+  outline: 2px solid #ffd23c;
+  outline-offset: -4px;
+}
+/* the eye, at the inner end (the page's own canvas rule would make it fixed and full screen) */
+#hint .hintEye {
+  position: static;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+#hint .hintLine {
+  margin: 0 0 0 4px;
+}
+#hint.l .hintLine {
+  margin: 0 4px 0 0;
+}
+#hint .hintStars {
+  margin-left: 10px;
+}
+#hint.l .hintStars {
+  margin: 0 10px 0 0;
+}
+
+/* the eye out of the tab: a round eye of its own that flies to the plug and the pin, and its one line */
+#hintFly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  transform: translate(-200px, -200px);
+  will-change: transform;
+}
+#hintFly.gone {
+  visibility: hidden;
+}
+#hintFly .hintEye {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* its line: a small ink tag beside the eye, on whichever side has room. JS pops it out (scale and opacity) */
+#hintFly .hintTag {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 2px);
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: #151515;
+  color: #ecece8;
+  box-shadow:
+    0 3px 0 0 #050507,
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.11);
+  font-family: 'Archivo', sans-serif;
+  font-size: 15px;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 680;
+  letter-spacing: -0.005em;
+  transform-origin: left center;
+  transform: translateY(-50%) scale(0.6);
+  opacity: 0;
+  white-space: nowrap;
+}
+#hintFly.l .hintTag {
+  left: auto;
+  right: calc(100% + 2px);
+  transform-origin: right center;
+}
+/* the words: "Hint?", the hint, the answer. Two lines in one window, so a new one rolls up as the old one goes */
+#hint .hintLine,
+#hintM {
+  font-size: 15px;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 680;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+#hint .hintLine {
+  position: relative;
+  flex: none;
+  height: 44px;
+  overflow: hidden;
+}
+#hint .hintLine > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 44px;
+}
+/* a sensor's name (or a thing), with a line under it in its wire's colour */
+#hint .hintLine b,
+#hintFly .hintTag b,
+#hintM b {
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 820;
+  text-decoration: underline 3px var(--c);
+  text-underline-offset: 4px;
+}
+/* the arrow in an answer */
+#hint .hintLine svg.to,
+#hintFly .hintTag svg.to,
+#hintM svg.to {
+  width: 17px;
+  height: 10px;
+  margin: 0 6px;
+  vertical-align: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the stars a clean run would get, after the words while a level's hint is open. JS sets how wide their slot is (0
+   to 50px) and how much they show, so they come and go with the words rather than popping */
+#hint .hintStars {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 0;
+  overflow: hidden;
+}
+#hint .hintStars svg {
+  flex: none;
+  display: block;
+  width: 12px;
+  height: 12px;
+  fill: #ffd23c;
+}
+#hint .hintStars > .off,
+#hint .hintReel .off svg {
+  fill: none;
+  stroke: rgba(236, 236, 232, 0.45);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+/* the third star is a reel: it rolls from full to empty when the answer costs it */
+#hint .hintReel {
+  flex: none;
+  display: block;
+  width: 12px;
+  height: 12px;
+  overflow: hidden;
+}
+#hint .hintReel i {
+  display: block;
+  height: 12px;
+}
+/* measures a line of words before it shows */
+#hintM {
+  position: fixed;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* the layer over the page: the ring round the plug, the trail, the answer's path, a ghost combo reel */
+#hintFx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  display: none;
+}
+#hintFx.on {
+  display: block;
+}
+
+/* in How to play both float over its sheet */
+#how.on ~ #hintFx {
+  z-index: 11;
+}
+#how.on ~ #hint,
+#how.on ~ #hintFly {
+  z-index: 12;
+}
+
+/* what screen readers hear: each thing it does, in a few words */
+.hintSr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

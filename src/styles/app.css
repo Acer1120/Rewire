@@ -1,0 +1,765 @@
+/* ============================================================ Rewire: page styles
+   The game itself is drawn on one full-screen canvas (see src/js). This file styles the HTML laid over it:
+   the dock under each page, How to play, the back button and the controls over the Settings bands.
+   --cc is the chrome colour (set from JS to suit each page), --dock the dock height, --mx the side margin. */
+
+/* ---- base ---- */
+:root {
+  --mx: clamp(18px, 4.6vw, 84px);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #121116;
+}
+body {
+  font-family: 'Archivo', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: #3555f5;
+  color: #fff;
+}
+
+/* ---- the dock: what to do next, under every page ---- */
+#dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--dock, 0px);
+  z-index: 4;
+  color: var(--cc, #fff);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg, #151515) 0%, transparent),
+    color-mix(in srgb, var(--bg, #151515) 90%, transparent) 38%,
+    var(--bg, #151515) 70%
+  );
+  transition: opacity 0.14s ease 0.02s; /* quick, so the parts' spring up is seen in full, not through a fade */
+  font-family: 'Archivo', sans-serif;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 500;
+  overflow: hidden;
+}
+#dock.busy {
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+body.onhome #dock,
+body.onset #dock {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+body.bare #dock {
+  opacity: 0;
+}
+#dock .in {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 var(--mx) clamp(18px, 3.6vh, 34px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  transition:
+    opacity 0.22s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#dock .in.leave {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.3s ease;
+  pointer-events: none;
+}
+/* a new set of parts on the same page waits for the old words to clear, so the two never sit on top of each other */
+#dock .in.next > * > * {
+  animation-delay: 0.1s;
+}
+#dock .in.next > .c1 > p {
+  animation-delay: 0.15s;
+}
+#dock .in.next > .act > :nth-child(1) {
+  animation-delay: 0.18s;
+}
+#dock .in.next > .act > :nth-child(2) {
+  animation-delay: 0.23s;
+}
+#dock .in > * > * {
+  animation: dIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#dock .in > .c1 > p {
+  animation-delay: 0.05s;
+}
+#dock .in > .act > :nth-child(1) {
+  animation-delay: 0.08s;
+}
+#dock .in > .act > :nth-child(2) {
+  animation-delay: 0.13s;
+}
+@keyframes dIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* after a page change the dock's parts come up from below the floor on a spring, one after another, buttons last */
+#dock .in.arrive > * > * {
+  animation: dArrive 0.52s cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+#dock .in.arrive > .c1 > p {
+  animation-delay: 0.05s;
+}
+#dock .in.arrive > .act > :nth-child(1) {
+  animation-delay: 0.1s;
+}
+#dock .in.arrive > .act > :nth-child(2) {
+  animation-delay: 0.16s;
+}
+@keyframes dArrive {
+  from {
+    opacity: 0;
+    transform: translateY(110%);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+#dock .in > * {
+  position: relative;
+}
+#dock .ghost {
+  animation: dGhost 0.14s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+@keyframes dGhost {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+/* one part of the dock changing in place: its new words slide up into it */
+#dock .swap {
+  animation: dSwap 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) 0.08s both !important;
+}
+@keyframes dSwap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+#dock .stars svg {
+  width: 20px;
+  height: 20px;
+  animation: starIn 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+#dock .stars svg:nth-child(2) {
+  animation-delay: 0.12s;
+}
+#dock .stars svg:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes starIn {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+}
+#dock.busy .in {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+#dock .h {
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 800;
+  font-size: clamp(22px, 3.1vmin, 33px);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin-bottom: 6px;
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#dock .h:empty {
+  display: none;
+}
+#dock .h small {
+  font-size: 1em;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 450;
+}
+#dock p {
+  font-size: clamp(15px, 2vmin, 19px);
+  line-height: 1.45;
+  opacity: 0.88;
+  margin: 0;
+  max-width: 50ch;
+  min-height: 2.9em; /* room for two lines, so a shorter hint doesn't make the heading above it jump */
+}
+#dock .act {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: none;
+}
+/* ---- every button in the game is a key: a solid cap sitting up on a plinth a little wider than it. Pointing at it
+   lifts it a touch; pressing it sinks it right down into the plinth, and it springs back up when let go.
+   A main key is the page's own ink colour, with the page's colour for its words, on the game's blue (the title's
+   Start is the same key, drawn on the canvas). Any other key is cut from the page itself: a shade of the page's colour
+   on a darker shade of it. Each kind sets its colours (--kf the cap, --kt the words, --kd the plinth) and its height
+   off the plinth (--e0); the rest is shared, here and in rooms.css ---- */
+#dock button,
+#how .hw-run,
+#how .hw-go,
+#how .hw-x {
+  --e0: 6px;
+  --e: var(--e0);
+  font-family: 'Archivo', sans-serif;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 820;
+  letter-spacing: -0.005em;
+  border-radius: 10px;
+  background: var(--kf);
+  color: var(--kt);
+  box-shadow:
+    0 var(--e) 0 0 var(--kd),
+    0 var(--e) 0 2px var(--kd);
+  transform: translateY(calc(var(--e0) - var(--e)));
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+#dock button:hover,
+#how .hw-run:hover,
+#how .hw-go:hover,
+#how .hw-x:hover {
+  --e: calc(var(--e0) + 2px);
+}
+#dock button:active,
+#how .hw-run:active,
+#how .hw-go:active,
+#how .hw-x:active {
+  --e: 0px;
+  transition-duration: 0.05s;
+}
+#how .hw-run:focus-visible,
+#how .hw-go:focus-visible,
+#how .hw-x:focus-visible {
+  outline: 3px solid #ecece8;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+#how .hw-x:focus-visible {
+  border-radius: 9px;
+}
+#dock button {
+  --kf: var(--cc, #fff);
+  --kt: var(--bg, #151515);
+  --kd: var(--kb, #3555f5);
+  pointer-events: auto;
+  font-size: 17px;
+  height: 56px;
+  padding: 0 26px;
+  text-align: center;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+}
+#dock button.sec {
+  --kf: color-mix(in srgb, var(--bg, #151515) 84%, var(--cc, #fff));
+  --kt: var(--cc, #fff);
+  --kd: color-mix(in srgb, var(--bg, #151515) 55%, #000);
+}
+#dock button:focus-visible {
+  outline: 3px solid var(--cc, #fff);
+  outline-offset: 5px;
+  border-radius: 10px;
+}
+#dock button[disabled] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+/* the main key while a test runs is held down: sunk into its plinth until the run is over */
+#dock button.pri[disabled] {
+  --e: 0px;
+  opacity: 1;
+  --kf: color-mix(in srgb, var(--cc, #fff) 72%, var(--bg, #151515));
+}
+#dock .stars {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 2px;
+}
+/* a phone on its side: a slimmer dock (25-loop.js makes it shorter to match), so the page above keeps its room */
+@media (max-height: 539px) and (min-aspect-ratio: 1/1) {
+  #dock .in {
+    padding-bottom: 12px;
+    gap: 24px;
+  }
+  #dock .h {
+    font-size: 18px;
+    margin-bottom: 3px;
+  }
+  #dock p {
+    font-size: 13px;
+    line-height: 1.38;
+    min-height: 2.76em;
+    max-width: 62ch;
+  }
+  #dock button {
+    --e0: 4px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 9px;
+    font-size: 15px;
+    gap: 9px;
+  }
+  #dock .stars svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #dock .in {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+  #dock .act button {
+    flex: 1;
+  }
+}
+/* ---- How to play: five little challenges on a stage (24-how-to-play.js). One line says what to do; the stage does
+   the rest. No Next: a step moves on once it is done ---- */
+#how {
+  --hwc: 300px; /* the height the rest of the sheet takes, so the stage can fit what is left */
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #151515;
+  color: #ecece8;
+  display: none;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: clamp(14px, 3vh, 30px) var(--mx) clamp(10px, 2.4vh, 24px);
+  font-family: 'Archivo', sans-serif;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 500;
+  overflow: hidden;
+}
+#how.on,
+#how.out {
+  display: grid;
+}
+/* it comes in pulled down out of the title's Wiring panel (24-room-moves.js); what is on it comes in once it is down */
+#how.on > * {
+  animation: rIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  animation-delay: var(--land, 0s);
+}
+#how.on > :nth-child(3) {
+  animation-delay: calc(var(--land, 0s) + 0.06s);
+}
+#how button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+#how kbd {
+  font-family: inherit;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 700;
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #2e2e2c;
+  color: #ecece8;
+}
+/* the top: a pip for each step, and Skip */
+#how .hw-top {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+#how .hw-pips {
+  grid-column: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+#how .hw-pips li {
+  width: 9px;
+  height: 9px;
+  border-radius: 5px;
+  background: #333331;
+  transition:
+    width 0.5s cubic-bezier(0.3, 1.5, 0.5, 1),
+    background 0.3s;
+}
+#how .hw-pips li.done {
+  background: #ecece8;
+}
+#how .hw-pips li.now {
+  width: 30px;
+  background: #ecece8;
+}
+#how .hw-pips li.now:not(.done) {
+  background: #8c8c88;
+}
+#how .hw-x {
+  --e0: 4px;
+  --kf: #2e2e2c;
+  --kt: #ecece8;
+  --kd: #000;
+  grid-column: 3;
+  justify-self: end;
+  font-size: 15px;
+  padding: 9px 16px;
+  border-radius: 9px;
+}
+/* the line: what to do, in a few words. Each word rolls up into its own window */
+#how .hw-say {
+  margin: clamp(12px, 3.4vh, 40px) 0 clamp(12px, 2.6vh, 28px);
+  max-width: 100%;
+  text-align: center;
+  font-size: clamp(30px, 4.2vw, 58px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: normal;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 900;
+  white-space: nowrap;
+  min-width: 0;
+  outline: none;
+}
+/* a long line is made smaller to fit on one line (--fit, set by howFitSay), in a line box that keeps its height */
+#how .hw-say .w {
+  display: inline-block;
+  overflow: hidden;
+  font-size: calc(var(--fit, 1) * 1em);
+  vertical-align: middle;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+#how .hw-say .w > span {
+  display: inline-block;
+}
+#how .hw-say .mk svg {
+  display: block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-top: 0.12em;
+}
+/* the stage */
+#how .hw-main {
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+#how .hw-fig {
+  position: relative;
+  margin: 0;
+  width: min(100%, calc((100vh - var(--hwc)) * 1.5625), 1280px);
+  background: #1d1d1c;
+  border-radius: 28px;
+  overflow: hidden;
+}
+#how .hw-fig canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 640;
+  touch-action: none;
+}
+/* Run: a main key in the course window's corner, placed from JS (right and top, so its press can move it) */
+#how .hw-run {
+  --e0: 5px;
+  --kf: #ecece8;
+  --kt: #151515;
+  --kd: #8c8c88;
+  position: absolute;
+  left: auto;
+  right: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.55em 1.15em 0.55em 0.85em;
+  font-size: 16px;
+  opacity: 0;
+  pointer-events: none;
+}
+#how .hw-run.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+#how .hw-run svg {
+  width: 0.95em;
+  height: 0.95em;
+  fill: currentColor;
+}
+/* the hint's answer for Run: a ring goes out from it, over and over */
+#how .hw-run.ring::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 16px;
+  border: 3px solid #ffd23c;
+  animation: hwRing 1.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes hwRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.35, 1.6);
+    opacity: 0;
+  }
+}
+/* the foot: the keys (once you press one), or, at the end, the way out */
+#how .hw-foot {
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  padding-top: clamp(8px, 2vh, 20px);
+}
+#how .hw-keys {
+  margin: 0;
+  font-size: 14px;
+  line-height: 2;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#how.kb .hw-keys {
+  opacity: 0.66;
+}
+#how .hw-go:not([hidden]) + .hw-keys {
+  display: none;
+}
+#how .hw-go {
+  --kf: #ffd23c;
+  --kt: #151515;
+  --kd: #9a7a12;
+  padding: 15px 30px;
+  font-size: 17px;
+  animation: hwGo 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+@keyframes hwGo {
+  from {
+    transform: translateY(14px) scale(0.8);
+    opacity: 0;
+  }
+}
+@media (max-height: 760px) and (min-aspect-ratio: 1/1) {
+  #how {
+    --hwc: 260px;
+  }
+  #how .hw-say {
+    font-size: clamp(28px, 5.4vh, 44px);
+  }
+}
+/* a phone on its side: a smaller line, and a wider stage, so it is not lost in the middle */
+@media (max-height: 539px) and (min-aspect-ratio: 1/1) {
+  #how {
+    --hwc: 140px;
+    padding-top: 10px;
+  }
+  #how .hw-say {
+    margin: 6px 0 8px;
+    font-size: clamp(20px, 6.4vh, 30px);
+  }
+  #how .hw-fig {
+    width: min(100%, calc((100vh - var(--hwc)) * 2));
+    border-radius: 20px;
+  }
+  #how .hw-fig canvas {
+    aspect-ratio: 2 / 1;
+  }
+  #how .hw-foot {
+    min-height: 44px;
+    padding-top: 6px;
+  }
+  #how .hw-go {
+    padding: 10px 24px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #how {
+    --hwc: 290px;
+    padding: 14px 18px 16px;
+  }
+  #how .hw-say {
+    font-size: clamp(28px, 8.4vw, 46px);
+  }
+  /* as wide as it can be, a little taller than wide, but never a giant empty box on a tall tablet */
+  #how .hw-fig {
+    width: min(100%, max(260px, min(620px, calc((100vh - var(--hwc)) * 0.8))));
+    border-radius: 22px;
+  }
+  #how .hw-fig canvas {
+    aspect-ratio: 4 / 5;
+  }
+  /* a short phone: a wider, lower stage, sized so all of it fits */
+  @media (max-height: 700px) {
+    #how .hw-fig {
+      width: min(100%, max(220px, calc((100vh - var(--hwc)) * 4 / 3)));
+    }
+    #how .hw-fig canvas {
+      aspect-ratio: 4 / 3;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #how *,
+  #how *::after {
+    transition-duration: 0.01s !important;
+    animation: none !important;
+  }
+}
+
+/* ---- back button ---- */
+#back {
+  position: fixed;
+  left: var(--mx);
+  top: clamp(14px, 3.4vh, 34px);
+  z-index: 5;
+  color: var(--cc, #fff);
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 600;
+  opacity: 0.7;
+  padding: 0.5em 0;
+  /* back in after a page change: it slides in from the edge and overshoots a touch */
+  transition:
+    opacity 0.22s ease 0.04s,
+    transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) 0.04s;
+  font-size: clamp(14px, 1.8vmin, 17px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+/* the way back: a chevron drawn like the game's other line pictures, which leans back as you point at it */
+#back svg {
+  width: 1.05em;
+  height: 1.05em;
+  margin-left: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#back:hover svg {
+  transform: translateX(-4px);
+}
+#back.gone,
+body.tr #back {
+  opacity: 0;
+  transform: translateX(-16px);
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s ease;
+}
+#back:hover {
+  opacity: 1;
+}
+/* ============ Settings (11-page-settings.js) ============
+   The bands are drawn on the canvas. Over each is a real control for the keyboard and screen readers: invisible, and
+   letting the pointer through to the canvas, until it has the keyboard's focus, when it gets a ring that shows on any
+   band (white round black). They are only there on the Settings page at rest */
+#setUI > [data-set] {
+  position: fixed;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: transparent;
+  pointer-events: none;
+  outline: none;
+}
+#setUI > [data-set]:focus-visible {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 6px #151515;
+}
+body:not(.onset) #setUI,
+body.bare #setUI,
+body.tr #setUI,
+body.inroom #setUI {
+  visibility: hidden;
+}
+.setSr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* ============ end of Settings ============ */
+body.bare #back {
+  opacity: 0;
+  pointer-events: none;
+}

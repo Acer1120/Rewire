@@ -1,0 +1,10 @@
+/* Archivo, the game's only typeface. Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo).
+   Licensed under the SIL Open Font License 1.1: the full license is in src/assets/OFL.txt and at https://openfontlicense.org
+   The build embeds the font file in dist/rewire.html, and keeps this notice with it. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('../assets/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+}

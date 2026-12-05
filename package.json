@@ -1,0 +1,29 @@
+{
+  "name": "rewire",
+  "version": "1.3.0",
+  "description": "A puzzle game about fixing a robot's wiring. TSA Software Development 2026-27.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:test": "node tools/build.mjs --test",
+    "build:bench": "node tools/build.mjs --bench",
+    "lint": "node tools/lint.mjs",
+    "format": "prettier --write \"src/**/*.{js,css}\" \"tools/*.mjs\" \"tests/*.mjs\" \"**/*.md\"",
+    "test": "npm run build && npm run build:test && npm run build:bench && node --test --test-concurrency=2 \"tests/*.test.mjs\"",
+    "check": "npm run format && npm run lint && npm test",
+    "judge": "npm run build:test && node tools/judge.mjs",
+    "soak": "npm run build:test && node tools/soak.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^17.0.0",
+    "playwright": "^1.50.0",
+    "prettier": "^3.0.0"
+  }
+}

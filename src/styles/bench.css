@@ -1,0 +1,665 @@
+/* ============================================================ the transition bench (bench build only)
+   A tab on the edge of the screen with a robot's eye in it, and the bench that unfolds from it. Flat ink, keys with a
+   short edge that sinks when pressed, like the game's own. Everything moves on springs: the tab slides out and tucks
+   back, snaps to its edge when you let go of it, and the bench unfolds from the tab and folds down to its track while a
+   run plays. */
+#bnTab,
+#bench {
+  --ink: #121116;
+  --k: #222128;
+  --kh: #2d2c35;
+  --ke: #050507;
+  --blue: #2b4bff;
+  --blueE: #1a2fa8;
+  --sun: #ffc21a;
+  --mint: #19c39c;
+  --line: rgba(255, 255, 255, 0.1);
+  --rim: #34333c; /* an edge that shows on the game's dark pages too */
+  --fs: clamp(11px, 0.4vw + 8px, 13px);
+  --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  font:
+    650 var(--fs) / 1.1 'Archivo',
+    system-ui,
+    sans-serif;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- the tab ---- */
+#bnTab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  z-index: 62;
+  height: 44px;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px 0 11px;
+  border-radius: 14px 0 0 14px;
+  background: var(--ink);
+  box-shadow:
+    -3px 3px 0 0 var(--ke),
+    inset 0 0 0 2px var(--rim);
+  cursor: grab;
+  overflow: hidden;
+  touch-action: none;
+  transition:
+    width 0.34s var(--spring),
+    transform 0.3s var(--spring),
+    box-shadow 0.2s ease;
+}
+#bnTab.l {
+  right: auto;
+  left: 0;
+  border-radius: 0 14px 14px 0;
+  flex-direction: row;
+  box-shadow:
+    3px 3px 0 0 var(--ke),
+    inset 0 0 0 2px var(--rim);
+}
+#bnTab.wide {
+  width: 240px;
+}
+#bnTab:hover:not(.drag) {
+  transform: translateX(-3px);
+}
+#bnTab.l:hover:not(.drag) {
+  transform: translateX(3px);
+}
+#bnTab.drag {
+  cursor: grabbing;
+  border-radius: 14px;
+  box-shadow:
+    0 8px 0 0 var(--ke),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  z-index: 64;
+}
+#bnTab.snap {
+  transition:
+    width 0.34s var(--spring),
+    transform 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+#bnTab:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 3px;
+}
+/* how far the run has got: a line along the bottom of the tab */
+#bnTab .pf {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: calc(var(--u, 0) * 100%);
+  background: var(--blue);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+#bnTab:not([data-state='idle']) .pf {
+  opacity: 1;
+}
+#bnTab[data-state='done'] .pf {
+  background: var(--mint);
+}
+#bnTab[data-state='held'] .pf {
+  background: var(--sun);
+}
+
+/* the eye: it watches the run go by, shuts halfway while a run is held, and smiles when one is done */
+#bnTab .eye {
+  flex: none;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px #55545e;
+  overflow: hidden;
+  transition: box-shadow 0.25s ease;
+}
+#bnTab .eye i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(calc((var(--u, 0.5) - 0.5) * 9px));
+  transition:
+    transform 0.12s linear,
+    opacity 0.2s ease;
+}
+#bnTab[data-state='idle'] .eye i {
+  transform: translate(calc(var(--lk, 0) * 1px), 0);
+}
+/* the lid */
+#bnTab .eye::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -2px;
+  height: 0;
+  background: var(--ink);
+  border-bottom: 2px solid var(--sun);
+  transition: height 0.22s var(--spring);
+}
+/* the smile: an upturned arc where the pupil was */
+#bnTab .eye::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  transform: rotate(-45deg) scale(0.2);
+  opacity: 0;
+  transition:
+    transform 0.3s var(--spring),
+    opacity 0.15s ease;
+}
+#bnTab[data-state='play'] .eye {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+#bnTab[data-state='ready'] .eye {
+  box-shadow: 0 0 0 2px #8b8a96;
+}
+#bnTab[data-state='held'] .eye {
+  box-shadow: 0 0 0 2px var(--sun);
+}
+#bnTab[data-state='held'] .eye::before {
+  height: 11px;
+}
+#bnTab[data-state='done'] .eye {
+  box-shadow: 0 0 0 2px var(--mint);
+}
+#bnTab[data-state='done'] .eye i {
+  opacity: 0;
+}
+#bnTab[data-state='done'] .eye::after {
+  opacity: 1;
+  transform: rotate(-45deg) scale(1);
+}
+/* a blink when the run changes */
+#bnTab.swap .eye {
+  animation: bnBlink 0.26s ease;
+}
+@keyframes bnBlink {
+  45% {
+    transform: scaleY(0.12);
+  }
+}
+#bnTab .nm {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.25s var(--spring);
+}
+#bnTab.wide .nm {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.06s;
+}
+#bnTab .nm b {
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bnTab .nm small {
+  font-size: 0.82em;
+  font-weight: 600;
+  opacity: 0.55;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bnTab .tm {
+  flex: none;
+  min-width: 2.6em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+#bnTab:not(.wide) .tm,
+#bnTab:not(.wide) .sp {
+  display: none;
+}
+#bnTab .sp:empty {
+  display: none;
+}
+#bnTab .sp {
+  flex: none;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.85em;
+}
+
+/* ---- the screen dipping to ink between runs ---- */
+#bnDip {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--ink, #121116);
+  opacity: 0;
+  pointer-events: none;
+}
+/* up quickly, and it stays while picks keep coming; it lifts once the next page is set */
+#bnDip {
+  transition: opacity 0.22s ease;
+}
+#bnDip.on {
+  opacity: 1;
+  transition: opacity 0.1s ease;
+}
+
+/* ---- the bench ---- */
+#bench {
+  position: fixed;
+  right: 10px;
+  z-index: 63;
+  width: min(332px, calc(100vw - 20px));
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 16px;
+  background: var(--ink);
+  box-shadow:
+    0 4px 0 0 var(--ke),
+    inset 0 0 0 2px var(--rim);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 100% 0;
+  transform: translateY(-8px) scaleY(0.6);
+  transition:
+    opacity 0.16s cubic-bezier(0.5, 0, 0.75, 0),
+    transform 0.16s cubic-bezier(0.5, 0, 0.75, 0),
+    visibility 0s linear 0.16s;
+}
+#bench.l {
+  right: auto;
+  left: 10px;
+  transform-origin: 0 0;
+}
+/* opening upward from the tab, the track stays nearest it */
+#bench.up {
+  flex-direction: column-reverse;
+  transform-origin: 100% 100%;
+  transform: translateY(8px) scaleY(0.6);
+}
+/* stepping aside while the tab is moved */
+#bench.open.hide {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 0.1s ease,
+    transform 0.1s ease;
+}
+#bench.up.l {
+  transform-origin: 0 100%;
+}
+#bench.open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.14s ease,
+    transform 0.28s var(--spring),
+    visibility 0s;
+}
+/* along the bottom on a narrow screen */
+#bench.sheet {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  top: auto;
+  width: auto;
+  transform-origin: 50% 100%;
+  transform: translateY(24px);
+}
+#bench.sheet.open {
+  transform: none;
+}
+#bench .row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+/* each row rises in after the one before */
+#bench.open .row {
+  animation: bnRow 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+#bench.open .r2 {
+  animation-delay: 0.03s;
+}
+#bench.open .r3 {
+  animation-delay: 0.06s;
+}
+@keyframes bnRow {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* everything but the track folds away while a run plays: the rows close up smoothly (no empty box on the way), and
+   the track stays where it is */
+#bench .more {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-height: 0;
+  transition:
+    grid-template-rows 0.22s cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 0.16s ease 0.06s;
+}
+#bench .more > .in {
+  min-height: 0;
+  overflow: hidden auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#bench.fold .more {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.22s cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 0.1s ease;
+}
+#bench button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--k);
+  box-shadow: 0 3px 0 0 var(--ke);
+  transform: translateY(-1px);
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s var(--spring),
+    box-shadow 0.12s var(--spring);
+}
+@media (pointer: coarse) {
+  #bench button {
+    height: 42px;
+    min-width: 42px;
+  }
+  #bnTab {
+    height: 48px;
+  }
+}
+#bench button:hover {
+  background: var(--kh);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 0 var(--ke);
+}
+#bench button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 0 var(--ke);
+  transition-duration: 0.05s;
+}
+#bench button:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+#bench button svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  display: block;
+  margin: auto;
+}
+#bench .sq {
+  padding: 0;
+}
+#bench .main,
+#bench .on {
+  background: var(--blue);
+  box-shadow: 0 3px 0 0 var(--blueE);
+}
+#bench .main:hover,
+#bench .on:hover {
+  background: #3d5bff;
+  box-shadow: 0 4px 0 0 var(--blueE);
+}
+/* the picker: the run's name and the pages it goes between */
+#bench .pick {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  text-align: left;
+  padding: 0 10px 0 12px;
+  column-gap: 8px;
+}
+#bench .pick b {
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bench .pick small {
+  grid-row: 2;
+  font-size: 0.82em;
+  opacity: 0.55;
+  white-space: nowrap;
+}
+#bench .pick svg {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  transition: transform 0.25s var(--spring);
+}
+#bench.baying .pick svg {
+  transform: rotate(180deg);
+}
+
+/* ---- the patch bay ---- */
+#bench .bay {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s var(--spring);
+}
+#bench.baying .bay {
+  grid-template-rows: 1fr;
+}
+#bench .bay > .grid {
+  overflow: hidden;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 3.6em repeat(5, 1fr);
+  gap: 4px;
+  align-items: center;
+}
+#bench.baying .bay > .grid {
+  padding: 4px 0 6px;
+}
+#bench .bay b {
+  font-size: max(10px, 0.74em);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.5;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#bench .bay .grid > b:nth-child(6n + 1) {
+  text-align: right;
+  padding-right: 2px;
+}
+#bench .bay button {
+  height: 28px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 0.82em;
+  font-weight: 750;
+  border-radius: 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#bench .bay button.rm {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transform: none;
+}
+#bench .bay button.rm.on {
+  background: var(--blue);
+  box-shadow: 0 3px 0 0 var(--blueE);
+}
+#bench .bay .no {
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+#bench .bay .no::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ---- the track ---- */
+#bnTrack {
+  position: relative;
+  flex: 1;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--k);
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: none;
+}
+#bnTrack .fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(43, 75, 255, 0.55);
+}
+#bnTrack .head {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff;
+  transition: transform 0.15s var(--spring);
+}
+#bnTrack.drag .head,
+#bnTrack:hover .head {
+  transform: scaleX(1.5);
+}
+#bnTrack .cue {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 7px;
+  margin-left: -1px;
+  background: rgba(255, 255, 255, 0.35);
+  transition:
+    background-color 0.15s ease,
+    height 0.2s var(--spring);
+}
+#bnTrack .cue.past {
+  background: var(--sun);
+  height: 10px;
+}
+#bench .t {
+  flex: none;
+  width: 5.6em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  opacity: 0.85;
+}
+#bench .seg {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+}
+#bench .seg button {
+  height: 28px;
+  min-width: 34px;
+  padding: 0 6px;
+}
+#bench .seg button:not(.on) {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  opacity: 0.7;
+}
+#bench .seg button.on {
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 2px 0 0 #a87c00;
+}
+#bench .perf {
+  margin: 0 2px;
+  font-size: 0.86em;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+#bench .perf:empty {
+  display: none;
+}
+#bench .perf b {
+  color: var(--sun);
+  font-weight: 800;
+}
+@media (prefers-reduced-motion: reduce) {
+  #bnTab,
+  #bench,
+  #bench .row {
+    transition-duration: 0.01s !important;
+    animation: none !important;
+  }
+}
+/* on a phone the tab only peeks out, so it hides as little of the game as it can */
+@media (max-width: 560px) {
+  #bnTab:not(.wide) {
+    width: 34px;
+    padding: 0 0 0 8px;
+  }
+  #bnTab.l:not(.wide) {
+    padding: 0 0 0 9px;
+  }
+  #bnTab:not(.wide) .eye {
+    width: 18px;
+    height: 18px;
+  }
+  #bnTab.wide {
+    width: min(214px, calc(100vw - 24px));
+  }
+}

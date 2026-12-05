@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+  Rewire: fix the robot's wiring.
+  This is the source page. Open it directly to play while editing, or run `npm run build`
+  to make dist/rewire.html, the single file that is played and submitted. See README.md.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rewire</title>
+    <meta name="theme-color" content="#151515" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Rewire" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23ECECE8'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23151515'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Rewire: a puzzle game where you fix a little robot's wiring so it stops crashing."
+    />
+    <link rel="stylesheet" href="styles/font.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/rooms.css" />
+    <link rel="stylesheet" href="styles/hint.css" />
+    <link rel="stylesheet" href="styles/bench.css" />
+  </head>
+  <body class="bare">
+    <!-- every page and transition is drawn on this one canvas -->
+    <canvas id="c" aria-label="Rewire: a robot, its wiring and its test course"></canvas>
+    <!-- HTML on top of the canvas: the dock, How to play, the rooms (Lab, Progress, Learn...) and their links -->
+    <div id="dock" aria-live="polite"></div>
+    <div id="how" role="dialog" aria-label="How to play"></div>
+    <section id="room" role="dialog" aria-modal="true" hidden></section>
+    <!-- what a room's way in or out draws in front of it (the robot, mostly): 24-room-moves.js -->
+    <canvas id="roomfx" aria-hidden="true"></canvas>
+    <nav id="nav" aria-label="Menu">
+      <button data-page="3" aria-label="Levels">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="5" cy="16" r="3" />
+          <circle cx="12" cy="9" r="3" />
+          <circle cx="19" cy="14" r="3" />
+          <path d="M7 14l3-3M14.5 10.5l2.5 2" /></svg
+        ><span>Levels</span>
+      </button>
+      <button data-room="lab" aria-label="Lab" aria-keyshortcuts="L" title="Lab (L)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M7 19l5-11 5 11" /></svg><span>Lab</span>
+      </button>
+      <button data-room="progress" aria-label="Progress" aria-keyshortcuts="P" title="Progress (P)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V12M12 19V6M19 19v-9" /></svg><span>Progress</span>
+      </button>
+      <button data-room="learn" aria-label="Learn" aria-keyshortcuts="G" title="Learn (G)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="4" />
+          <circle cx="12" cy="12" r="3.5" /></svg
+        ><span>Learn</span>
+      </button>
+    </nav>
+    <button id="back" class="gone" aria-label="Back" aria-keyshortcuts="ArrowLeft Backspace">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg><span>Home</span>
+    </button>
+    <!-- the scripts share one scope and must load in this order; tools/build.mjs joins them into one -->
+    <script src="js/01-core.js"></script>
+    <script src="js/02-state.js"></script>
+    <script src="js/03-robot.js"></script>
+    <script src="js/04-game.js"></script>
+    <script src="js/05-test-run.js"></script>
+    <script src="js/06-page-home.js"></script>
+    <script src="js/06-home-runner.js"></script>
+    <script src="js/06-home-wiring.js"></script>
+    <script src="js/07-page-mind.js"></script>
+    <script src="js/08-page-test.js"></script>
+    <script src="js/09-brain.js"></script>
+    <script src="js/09-parts.js"></script>
+    <script src="js/10-page-levels.js"></script>
+    <script src="js/11-page-settings.js"></script>
+    <script src="js/12-renderer.js"></script>
+    <script src="js/13-sound.js"></script>
+    <script src="js/14-transitions.js"></script>
+    <script src="js/15-transition-leap.js"></script>
+    <script src="js/16-transition-dive.js"></script>
+    <script src="js/17-transition-boot.js"></script>
+    <script src="js/18-transition-settings.js"></script>
+    <script src="js/19-transition-others.js"></script>
+    <script src="js/19-transition-start.js"></script>
+    <script src="js/19-transition-anagram.js"></script>
+    <script src="js/19-transition-home.js"></script>
+    <script src="js/20-director.js"></script>
+    <script src="js/21-dock.js"></script>
+    <script src="js/21-hint.js"></script>
+    <script src="js/21-hint-show.js"></script>
+    <script src="js/22-input.js"></script>
+    <script src="js/23-reels.js"></script>
+    <script src="js/23-rooms.js"></script>
+    <script src="js/24-how-to-play.js"></script>
+    <script src="js/24-how-steps.js"></script>
+    <script src="js/24-how-play-along.js"></script>
+    <script src="js/24-how-draw.js"></script>
+    <script src="js/24-room-moves.js"></script>
+    <script src="js/25-loop.js"></script>
+    <script src="js/26-test-hooks.js"></script>
+    <script src="js/26-bench.js"></script>
+    <script src="js/27-start.js"></script>
+  </body>
+</html>
