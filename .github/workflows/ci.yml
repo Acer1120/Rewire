@@ -1,0 +1,31 @@
+# Checks every push and pull request: formatting, lint, the build, and the full browser test suite.
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Formatting
+        run: npx prettier --check "src/**/*.{js,css}" "tools/*.mjs" "tests/*.mjs" "**/*.md"
+      - name: Lint
+        run: npm run lint
+      - name: Build and test
+        run: npm test
+      - name: Keep the screenshots if a test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: tests/screenshots/
